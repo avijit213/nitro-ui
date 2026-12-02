@@ -4,6 +4,8 @@ import type { BundlePlatform } from './inlinePlatform'
 import { buildOptions } from './buildOptions'
 
 export type BundleMode = 'development' | 'production'
+/** The UI framework that the app's components are written in. */
+export type Framework = 'react' | 'solid'
 
 /** Controls a {@linkcode bundle} build and its generated native resources. */
 export interface BundleOptions {
@@ -17,6 +19,8 @@ export interface BundleOptions {
   platform?: BundlePlatform
   /** Runs the React Compiler on the app's own code. Defaults to true. */
   reactCompiler?: boolean
+  /** Selects the JSX transform. Solid apps render with nitro-ui-solid. Defaults to react. */
+  framework?: Framework
 }
 
 // The dev server sends this before the app bundle.

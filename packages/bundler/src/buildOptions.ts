@@ -5,15 +5,21 @@ import { nativeAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { reactCompiler } from './reactCompiler'
 import { removeRuntimeImports } from './removeRuntimeImports'
+import { solidJsx } from './solidJsx'
 
 export function buildOptions(entry: string, options: BundleOptions): RolldownOptions {
   const mode = options.mode ?? 'development'
   const assets = nativeAssets(entry, { assetCatalog: options.assetCatalog, androidAssetsDirectory: options.androidAssetsDirectory })
   const plugins = options.platform === undefined ? [assets, optimizeNitroReexports()] : [inlinePlatform(options.platform), assets, optimizeNitroReexports()]
-  const compiler = options.reactCompiler === false ? [] : [reactCompiler()]
+  let compiler: RolldownOptions['plugins']
+  if (options.framework === 'solid') {
+    compiler = [solidJsx()]
+  } else {
+    compiler = options.reactCompiler === false ? [] : [reactCompiler()]
+  }
   return {
     input: entry,
-    plugins: [...compiler, ...plugins, removeRuntimeImports()],
+    plugins: [compiler, ...plugins, removeRuntimeImports()],
     platform: 'neutral',
     resolve: {
       mainFields: ['module', 'main'],

@@ -1,3 +1,5 @@
+// Apps on another UI framework typecheck this file through its types, with their own JSX setting.
+/** @jsxImportSource react */
 import { useCallback, useContext, useImperativeHandle, useLayoutEffect, useRef } from 'react'
 import { RootLayoutContext } from '../../contexts/RootLayoutContext'
 import type { TextInput as NativeTextInput } from '../../specs/TextInput/TextInput.nitro'

@@ -1,3 +1,5 @@
+// Apps on another UI framework typecheck this file through its types, with their own JSX setting.
+/** @jsxImportSource react */
 import { useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { RendererContext } from '../../contexts/RendererContext'
 import { RootLayoutContext } from '../../contexts/RootLayoutContext'

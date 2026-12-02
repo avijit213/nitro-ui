@@ -2,7 +2,9 @@
   "name": "nitro-ui-bundler",
   "version": "0.2.1",
   "dependencies": {
+    "@babel/core": "7.29.16",
     "@vitejs/plugin-react": "6.3.0",
+    "babel-preset-solid": "1.9.19",
     "launch-editor": "^2.14.1",
     "oxc-transform-react": "0.156.0",
     "oxc-walker": "^1.1.1",
@@ -18,6 +20,7 @@
     "vite": "8.4.0"
   },
   "devDependencies": {
+    "@types/babel__core": "^7.20.5",
     "@types/bun": "^1.4.2",
     "@types/node": "^22.20.3",
     "@types/react": "19.3.0",

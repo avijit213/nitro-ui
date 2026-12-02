@@ -5,33 +5,16 @@ import type {
 
 import type {
   NitroUIReconcilerHostConfig,
-  ReconcilerElementType,
   ReconcilerHostContext,
-  ReconcilerProps,
 } from "./types/NitroUIReconcilerHostConfig";
 import { DefaultEventPriority } from "react-reconciler/constants";
 import type { View } from "./specs/View.nitro";
-import { viewRegistry } from "./ViewRegistry";
+import { hostViewRegistry as reconcilerViewRegistry, updatePropsOnView } from "./hostViews";
 import { getViewLayoutNode } from "./getViewLayoutNode";
-import { arePropArraysEqual } from "./utils/arePropArraysEqual";
 import type { ReactNode } from "react";
 import type { ReactRoot } from "./types/ReactRoot";
 
 const emptyHostContext: ReconcilerHostContext = {};
-
-// React's host callbacks don't preserve the relationship between type, props,
-// and instance. Erase it only here; React pairs each instance with its host type.
-const reconcilerViewRegistry = viewRegistry as {
-  factories: Partial<
-    Record<ReconcilerElementType, (props: ReconcilerProps) => View>
-  >;
-  propSetters: Partial<
-    Record<
-      ReconcilerElementType,
-      Record<string, (view: View, propValue: unknown, previousPropValue?: unknown) => void>
-    >
-  >;
-};
 
 export function createNitroRenderer(rootView: View) {
   let currentUpdatePriority = DefaultEventPriority;
@@ -373,53 +356,3 @@ function insertBefore(parent: View, child: View, beforeChild: View): void {
   parent.insertBefore(child, beforeChild);
   nitroLayout.NLInsertBefore(parentNode, childNode, beforeNode);
 }
-
-const updatePropsOnView = ((
-  view: View,
-  type: ReconcilerElementType,
-  props: ReconcilerProps,
-  prevProps?: ReconcilerProps,
-) => {
-  const propSetters = reconcilerViewRegistry.propSetters[type]
-
-  // Check if a prop has been removed
-  if (prevProps != null) {
-    for (const key in prevProps) {
-      if (key in props) {
-        continue
-      }
-      if (prevProps[key] === undefined) {
-        continue
-      }
-      // Prop was reset / removed:
-      const propSetter = propSetters?.[key]
-      if (propSetter != null) {
-        propSetter(view, undefined, prevProps[key])
-      }
-    }
-  }
-
-  // A performance benchmark showed that Hermes favored scanning present keys
-  // over Object.keys() allocations or checking every supported prop.
-  for (const key in props) {
-    const propSetter = propSetters?.[key]
-    if (propSetter == null) {
-      continue
-    }
-    const propValue = props[key]
-    const previousPropValue = prevProps?.[key]
-    if (propValue === previousPropValue) {
-      continue
-    }
-    const isArray = Array.isArray(propValue)
-    const wasArray = Array.isArray(previousPropValue)
-    if (isArray && wasArray) {
-      const sameArray = arePropArraysEqual(propValue, previousPropValue)
-      if (sameArray) {
-        continue
-      }
-    }
-    propSetter(view, propValue, previousPropValue)
-  }
-  view.afterUpdate();
-});

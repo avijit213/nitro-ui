@@ -11,6 +11,7 @@ import { devServerPort } from './config'
 import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
 import { startTerminal } from './terminal'
 import { refreshPlugin } from './refreshPlugin'
+import { solidJsx } from './solidJsx'
 import { basename, dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { SourceMaps } from './sourceMaps'
@@ -21,7 +22,7 @@ type Client = { id: string; bundle: PlatformBundle; ready: boolean; updates: Upd
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { 'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' }, 'react-compiler': { type: 'string' } },
+  options: { 'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' }, 'react-compiler': { type: 'string' }, framework: { type: 'string' } },
 })
 const [entry] = positionals
 const iosProject = values['ios-project']
@@ -30,7 +31,10 @@ const reactCompilerSetting = values['react-compiler']
 if (entry === undefined || iosProject === undefined || iosScheme === undefined || reactCompilerSetting === undefined) {
   throw new Error('Start the dev server with nitro-ui start.')
 }
-const compiler = reactCompilerSetting === 'true' ? [reactCompiler()] : []
+const isSolid = values.framework === 'solid'
+// The React Compiler runs before refreshPlugin, so Fast Refresh registers the compiled components.
+const reactPlugins = reactCompilerSetting === 'true' ? [reactCompiler(), refreshPlugin] : [refreshPlugin]
+const jsxPlugins = isSolid ? [solidJsx()] : reactPlugins
 const project = dirname(dirname(resolve(entry)))
 const sourceMaps = new SourceMaps(project)
 const assets: DevServerAssets = { images: new Map() }
@@ -64,8 +68,7 @@ const clientRuntime: Plugin = {
 const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
   const engine = await dev({
     input: entry,
-    // The React Compiler runs before refreshPlugin, so Fast Refresh registers the compiled components.
-    plugins: [clientRuntime, inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), ...compiler, refreshPlugin],
+    plugins: [clientRuntime, inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), jsxPlugins],
     platform: 'neutral',
     resolve: {
       mainFields: ['module', 'main'],
@@ -114,6 +117,8 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
         return console.error(result)
       }
       if (result.updates.some(({ update }) => update.type !== 'Noop') === true) console.log('Update ready.')
+      // Hot patches rely on React Refresh to re-render. A Solid app restarts with the new bundle instead.
+      if (isSolid) return broadcast(bundle, fullReload)
       for (const { clientId, update } of result.updates) {
         const socket = bundle.clients.get(clientId)
         if (socket != null && update.type !== 'Noop') {

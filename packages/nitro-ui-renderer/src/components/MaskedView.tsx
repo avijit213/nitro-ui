@@ -1,7 +1,7 @@
+// Apps on another UI framework typecheck this file through its types, with their own JSX setting.
+/** @jsxImportSource react */
 import type { ReactNode } from 'react'
-import { MaskedView as NativeMaskedViewSpec } from '../specs/MaskedView.nitro'
-import { registerView } from '../ViewRegistry'
-import { viewPropsSetters } from '../ViewPropSetters'
+import { NativeMaskedView } from './MaskedViewHost'
 import { View, type SharedViewProps } from './View'
 
 /** Content, layout, and alpha mask for {@linkcode MaskedView}. */
@@ -9,11 +9,7 @@ export type MaskedViewProps = SharedViewProps & {
   /** The mask's alpha controls content visibility. Its colors are ignored. */
   maskElement: ReactNode
 }
-/**
- * Host view underlying {@linkcode MaskedView}. Its first child supplies the alpha mask;
- * later children supply content. Prefer {@linkcode MaskedView} to keep mask layout separate from content.
- */
-export const NativeMaskedView = registerView('MaskedView', () => new NativeMaskedViewSpec(), viewPropsSetters)
+export { NativeMaskedView }
 
 /**
  * Reveals children through the alpha of {@linkcode MaskedViewProps.maskElement}.

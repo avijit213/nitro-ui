@@ -6,6 +6,8 @@ export const appConfigSchema = z.object({
   layoutEngine: z.string().min(1).optional(),
   /** Runs the React Compiler on the app's own code. Set to false to turn it off. */
   reactCompiler: z.boolean().default(true),
+  /** The UI framework of the app's components. Solid apps render with nitro-ui-solid. */
+  framework: z.enum(['react', 'solid']).default('react'),
   entry: z.string().min(1).default('src/index.tsx'),
   modules: z.array(z.string().min(1)).default(['Modules/*']),
   ios: z.object({

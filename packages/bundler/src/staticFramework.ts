@@ -5,7 +5,7 @@ import { build, type OutputChunk, type Plugin } from 'rolldown'
 import { buildOptions } from './buildOptions'
 import type { BundleOptions } from './bundle'
 
-const frameworkPackages = /^(?:react|nitro-ui-(?:core|navigation|renderer|runtime))(?:\/|$)/
+const frameworkPackages = /^(?:react|solid-js|nitro-ui-(?:core|navigation|renderer|runtime|solid))(?:\/|$)/
 
 /** Resolve package imports through the app's dependency graph, including symlinked workspaces. */
 function collectFrameworkRoots(roots: Set<string>): Plugin {

@@ -1,8 +1,8 @@
+// Apps on another UI framework typecheck this file through its types, with their own JSX setting.
+/** @jsxImportSource react */
 import type { LayoutStyleProps } from "../types/LayoutStyleProps";
-import { ScrollView as ScrollViewHybrid } from "../hybrids";
 import type { ContentInsetAdjustmentBehavior } from "../specs/ScrollView.nitro";
-import { viewPropsSetters } from "../ViewPropSetters";
-import { registerView } from "../ViewRegistry";
+import { ScrollViewHostComponent } from "./ScrollViewHost";
 import type { SharedViewProps } from "./View";
 
 export type { ContentInsetAdjustmentBehavior };
@@ -23,26 +23,6 @@ export interface ScrollViewProps extends SharedViewProps {
    */
   isNestedScrollingEnabled?: boolean;
 }
-
-const ScrollViewHostComponent = registerView(
-  "ScrollView",
-  () => new ScrollViewHybrid(),
-  {
-    ...viewPropsSetters,
-    showsVerticalScrollIndicator(view, propValue) {
-      view.showsVerticalScrollIndicator = propValue ?? true;
-    },
-    showsHorizontalScrollIndicator(view, propValue) {
-      view.showsHorizontalScrollIndicator = propValue ?? true;
-    },
-    contentInsetAdjustmentBehavior(view, propValue) {
-      view.contentInsetAdjustmentBehavior = propValue ?? "automatic";
-    },
-    isNestedScrollingEnabled(view, propValue) {
-      view.isNestedScrollingEnabled = propValue;
-    },
-  },
-);
 
 const defaultLayout: LayoutStyleProps = {
   // w/o this the scroll view view would equal content size, which would prevent it from scrolling
