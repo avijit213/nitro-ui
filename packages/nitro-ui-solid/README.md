@@ -42,4 +42,5 @@ registerApp(App)
 - `ref` receives the native view when it is created.
 - `TextInput` reads `multiline` and `defaultValue` once.
 - A change restarts the app with the new bundle. There is no state-preserving hot reload yet.
-- `List` and `nitro-ui-navigation` are not ported yet.
+- `List` reads `dataSource` and `horizontal` once.
+- `nitro-ui-navigation` is not ported yet.

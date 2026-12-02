@@ -27,6 +27,9 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./assets": {
+      "types": "./src/assets.d.ts"
+    },
     "./package.json": "./package.json"
   },
   "license": "MIT",

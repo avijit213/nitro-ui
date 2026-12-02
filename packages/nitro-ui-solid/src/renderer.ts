@@ -27,7 +27,8 @@ type Links = {
 }
 
 const links = new WeakMap<NitroNode, Links>()
-const roots = new Set<NativeView>()
+/** Roots, mapped to whether they size to their content instead of filling their frame. */
+const roots = new Map<NativeView, boolean>()
 const updatedViews = new Set<NativeView>()
 let isFlushPending = false
 
@@ -106,15 +107,43 @@ export function requestLayout(): void {
   isFlushPending = true
   queueMicrotask(() => {
     isFlushPending = false
-    for (const view of updatedViews) view.afterUpdate()
-    updatedViews.clear()
-    for (const root of roots) {
-      const node = getViewLayoutNode(root)
-      const { width, height } = root.getFrame()
-      nitroLayout.NLSolve(node, width, height)
-      nitroLayout.NLApplyLayout(node)
-    }
+    applyViewUpdates()
+    for (const [root, sizesToContent] of roots) layoutRoot(root, sizesToContent)
   })
+}
+
+function applyViewUpdates(): void {
+  for (const view of updatedViews) view.afterUpdate()
+  updatedViews.clear()
+}
+
+function layoutRoot(root: NativeView, sizesToContent: boolean): void {
+  const node = getViewLayoutNode(root)
+  if (sizesToContent) {
+    nitroLayout.NLSolve(node, Number.NaN, Number.NaN)
+  } else {
+    const { width, height } = root.getFrame()
+    nitroLayout.NLSolve(node, width, height)
+  }
+  nitroLayout.NLApplyLayout(node)
+}
+
+/** Lays out one content-sized root now, for a native caller that measures it when its callback returns. */
+export function layoutContentRoot(view: NativeView): void {
+  applyViewUpdates()
+  layoutRoot(view, true)
+}
+
+function removeNode(parent: NitroNode, node: NitroNode): void {
+  unlink(node)
+  if (isTextNode(node)) {
+    textChanged(parent, node)
+    return
+  }
+  if (isTextNode(parent)) return
+  parent.removeChild(node)
+  nitroLayout.NLRemoveChild(getViewLayoutNode(parent), getViewLayoutNode(node))
+  requestLayout()
 }
 
 /**
@@ -136,11 +165,21 @@ export function createNode<Type extends ReconcilerElementType>(
   return view
 }
 
-/** Makes a native view the parent of a Solid tree. Returns a function that releases it. */
-export function registerRoot(view: NativeView): () => void {
+/**
+ * Makes a native view the parent of a Solid tree.
+ * @param sizesToContent Lays the tree out at its content size, as a list cell needs, instead of the view's frame.
+ * @returns A function that empties and releases the view.
+ */
+export function registerRoot(view: NativeView, sizesToContent = false): () => void {
   links.set(view, { kind: 'root' })
-  roots.add(view)
+  roots.set(view, sizesToContent)
   return () => {
+    let child = linksOf(view).first
+    while (child !== undefined) {
+      const next = linksOf(child).next
+      removeNode(view, child)
+      child = next
+    }
     roots.delete(view)
     links.delete(view)
   }
@@ -205,17 +244,7 @@ export const {
     }
     requestLayout()
   },
-  removeNode(parent, node) {
-    unlink(node)
-    if (isTextNode(node)) {
-      textChanged(parent, node)
-      return
-    }
-    if (isTextNode(parent)) return
-    parent.removeChild(node)
-    nitroLayout.NLRemoveChild(getViewLayoutNode(parent), getViewLayoutNode(node))
-    requestLayout()
-  },
+  removeNode: removeNode,
   getParentNode(node) {
     return linksOf(node).parent
   },

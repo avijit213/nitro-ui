@@ -3,6 +3,7 @@
 // The renderer without React: native views, their prop setters, and the app-facing native APIs.
 // Other UI frameworks build their renderer on this entry.
 import './components/Image/Image'
+import './components/List/ListHost'
 import './components/MaskedViewHost'
 import './components/ScrollViewContent'
 import './components/ScrollViewHost'
@@ -17,7 +18,8 @@ export type { ReconcilerElementType } from './types/NitroUIReconcilerHostConfig'
 export type { ViewDefinitionMap, ViewPropsMap } from './types/ViewPropsUpdater'
 export type { View as NativeView } from './specs/View.nitro'
 
-export { Application, ViewController, Window, WindowScene } from './hybrids'
+export { Application, ImageFactory, ImageLoader, Screen, ViewController, Window, WindowScene } from './hybrids'
+export type { Image as NativeImage, ImageLoaderOptions, ImageSource } from './hybrids'
 export type { ViewController as ViewControllerRef } from './specs/ViewController.nitro'
 export { processColor, type ColorValue } from './ColorValue'
 export { Appearance, type ColorSchemeName, type ColorSchemeOverride } from './Appearance'
@@ -27,6 +29,17 @@ export type { TextProps } from './components/Text'
 export type { ScrollViewProps, ContentInsetAdjustmentBehavior } from './components/ScrollView'
 export type { ImageProps, ImageStyleProps, DropShadow } from './components/Image/Image'
 export type { TextInputProps } from './components/TextInput/TextInputProps'
+export type { ListHostProps } from './components/List/ListHost'
+export type { RefreshControl } from './components/RefreshControl'
+export {
+  createListDataSource,
+  ListDataSource,
+  type ListDataSourceConfig,
+  type ListDataSourceEntry,
+  type ListDataSourceSnapshot,
+  type ListItem,
+} from './components/List/ListDataSource'
+export type { ListItemDescriptor, ListView as NativeListView } from './specs/ListView.nitro'
 export type { LayoutLength } from './types/LayoutStyleProps'
 export type { FontAsset } from './types/FontAsset'
 export type { Label } from './specs/Label.nitro'

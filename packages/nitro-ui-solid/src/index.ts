@@ -1,8 +1,9 @@
 export { registerApp, renderRoot } from './renderRoot'
 export * from './components'
 export { TextInput, type TextInputProps } from './TextInput'
+export { List, type ListProps, type ListRenderers } from './List'
 export { RootContext as ViewControllerContext, useColorScheme, useKeyboardInset, useRootContext, useSafeAreaInsets } from './hooks'
-export { createNode, requestLayout, type NitroNode, type TextNode } from './renderer'
+export { createNode, layoutContentRoot, registerRoot, requestLayout, type NitroNode, type TextNode } from './renderer'
 
 // Compiled Solid JSX imports these.
 export { createComponent, createElement, createTextNode, effect, insert, insertNode, memo, mergeProps, setProp, spread, use } from './renderer'
@@ -10,12 +11,17 @@ export { createComponent, createElement, createTextNode, effect, insert, insertN
 export {
   AnimationCurve,
   Appearance,
+  createListDataSource,
+  ListDataSource,
   Application,
   GestureRecognizerState,
+  ImageFactory,
+  ImageLoader,
   Keyboard,
   LongPressGestureRecognizer,
   PanGestureRecognizer,
   processColor,
+  Screen,
   TapGestureRecognizer,
   ViewController,
   Window,
@@ -35,10 +41,15 @@ export type {
   EllipsizeMode,
   FontAsset,
   FontWeight,
+  ImageLoaderOptions,
+  ImageSource,
   ImageStyleProps,
   KeyboardDismissOptions,
   LayoutLength,
   LinearGradientBackground,
+  ListDataSourceConfig,
+  ListItem,
+  RefreshControl,
   ListenerSubscription,
   NativeView,
   Point3D,
